@@ -36,7 +36,7 @@ describe 'named::caching' do
       end
 
       it 'is idempotent' do
-        apply_manifest_on(host, manifest, catch_failures: true, catch_changes: true)
+        apply_manifest_on(host, manifest, catch_changes: true)
       end
 
       it 'is able to lookup www.google.com from itself' do
