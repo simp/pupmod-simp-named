@@ -16,7 +16,13 @@
 
 ### Defined types
 
+#### Public Defined types
+
 * [`named::caching::forwarders`](#named--caching--forwarders): Adds forwarders entries to your caching nameserver configuration.
+
+#### Private Defined types
+
+* `named::working_dir`: Manages named's working directory for the `named` class
 
 ## Classes
 
@@ -67,6 +73,9 @@ The following parameters are available in the `named` class:
 * [`rsync_server`](#-named--rsync_server)
 * [`rsync_timeout`](#-named--rsync_timeout)
 * [`sebool_named_write_master_zones`](#-named--sebool_named_write_master_zones)
+* [`working_dir_owner`](#-named--working_dir_owner)
+* [`working_dir_group`](#-named--working_dir_group)
+* [`working_dir_mode`](#-named--working_dir_mode)
 
 ##### <a name="-named--chroot_path"></a>`chroot_path`
 
@@ -144,6 +153,42 @@ If you need to use dynamic DNS or zone transfers, and are using SELinux,
 you will need to set this to ``true``
 
 Default value: `false`
+
+##### <a name="-named--working_dir_owner"></a>`working_dir_owner`
+
+Data type: `Optional[String[1]]`
+
+The owner of named's working directory (`/var/named`, or `var/named`
+inside the chroot)
+
+* By default, the working directory gets the ownership and permissions it
+  has on the rsync server, and Puppet doesn't change them.
+* When this, `working_dir_group` or `working_dir_mode` is set, Puppet sets
+  it after the rsync. Set the same value on the rsync server, or each run
+  changes the directory twice and restarts named.
+
+Default value: `undef`
+
+##### <a name="-named--working_dir_group"></a>`working_dir_group`
+
+Data type: `Optional[String[1]]`
+
+The group of named's working directory
+
+* See `working_dir_owner`.
+
+Default value: `undef`
+
+##### <a name="-named--working_dir_mode"></a>`working_dir_mode`
+
+Data type: `Optional[Stdlib::Filemode]`
+
+The mode of named's working directory
+
+* BIND 9.16 and later require it to be writable by the `named` group.
+* See `working_dir_owner`.
+
+Default value: `undef`
 
 ### <a name="named--caching"></a>`named::caching`
 

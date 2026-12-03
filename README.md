@@ -88,15 +88,22 @@ BIND 9.16 and later require named's working directory (`/var/named`, or
 writes to its `data` and `slaves` subdirectories.
 
 With the `named` class, these directories come from the rsync server with the
-ownership and permissions they have there, and Puppet doesn't change them.
-simp-rsync-skeleton 7.1.2 and later ship them writable by named. An rsync
-server installed from an earlier version keeps its `.rsync.facl`; see the
-simp-rsync-skeleton CHANGELOG for the commands that update it.
+ownership and permissions they have there, and by default Puppet doesn't
+change them. simp-rsync-skeleton 7.1.2 and later ship them writable by named.
+An rsync server installed from an earlier version keeps its `.rsync.facl`; see
+the simp-rsync-skeleton CHANGELOG for the commands that update it.
 
-The contents of `slaves` are not rsynced: named writes transferred and
-dynamically updated zones there, and the rsync would replace them with the
-server's copies. Put zone files that the rsync should deliver somewhere else
-under `var/named`.
+If you can't update the rsync server, set `named::working_dir_owner`,
+`named::working_dir_group` or `named::working_dir_mode`. Puppet then sets them
+on the working directory after the rsync:
+
+```yaml
+---
+named::working_dir_mode: '0770'
+```
+
+As long as the rsync server's copy differs, every run changes the directory
+twice and restarts named, so update the rsync server too when you can.
 
 With `named::caching`, set the `named::caching::working_dir_*` and
 `named::caching::data_dir_*` (`owner`, `group`, `mode`) parameters to change

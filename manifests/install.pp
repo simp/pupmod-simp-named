@@ -25,14 +25,16 @@ class named::install (
   if $chroot {
     package { 'bind-chroot': ensure => $ensure }
 
-    # The directory that holds the chroot jail. Without a chroot, /var/named is
-    # named's working directory, which named::non_chroot or named::caching
-    # manages.
-    file { '/var/named':
-      ensure => 'directory',
-      owner  => 'root',
-      group  => 'named',
-      mode   => '0750'
+    # When the chroot jail is under /var/named, /var/named only holds the jail.
+    # Otherwise, and without a chroot, it's named's working directory, which
+    # named::non_chroot or named::caching manages, or the package's.
+    if $chroot_path =~ /\A\/var\/named\/./ {
+      file { '/var/named':
+        ensure => 'directory',
+        owner  => 'root',
+        group  => 'named',
+        mode   => '0750'
+      }
     }
   }
   else {

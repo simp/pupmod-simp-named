@@ -46,12 +46,7 @@ class named::non_chroot (
     require => Package['bind']
   }
 
-  # The rsync copies /var/named, data and slaves with the ownership and
-  # permissions set on the rsync server, so only make sure it exists here.
-  file { '/var/named':
-    ensure => 'directory',
-    notify => Rsync['named']
-  }
+  named::working_dir { '/var/named': }
 
   rsync { 'named':
     user     => $_rsync_user,
@@ -60,9 +55,6 @@ class named::non_chroot (
     target   => '/var',
     server   => $rsync_server,
     timeout  => $rsync_timeout,
-    # named writes transferred and dynamic zones to slaves; the rsync must not
-    # replace them with the server's copies.
-    exclude  => ['named/slaves/*'],
     notify   => Class['named::service']
   }
 

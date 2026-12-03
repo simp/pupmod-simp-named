@@ -1,12 +1,14 @@
 * Thu Dec 03 2026 Steven Pritchard <steve@sicura.us> - 7.2.0
 - With the `named` class, leave the ownership and permissions of the working
-  directory to the rsync server, so they no longer change on every run (and
-  restart named) when the rsync tree differs from this module.
+  directory to the rsync server by default, so they no longer change on every
+  run (and restart named) when the rsync tree differs from this module.
   simp-rsync-skeleton 7.1.2 makes the tree's `var/named`, `data` and `slaves`
   writable by named, as BIND 9.16 and later require.
-- Stop rsyncing the contents of `slaves`. named writes transferred and
-  dynamically updated zones there, and the rsync replaced them with the
-  server's copies on every run.
+- Add `named::working_dir_owner`, `named::working_dir_group` and
+  `named::working_dir_mode` to set the working directory's ownership and
+  permissions after the rsync, for sites that can't update the rsync server
+- With a chroot, manage `/var/named` as `root:named` mode `0750` only when the
+  jail is under it
 - `named::caching` now manages its working directory as the bind packages
   ship it (`root:named` mode `1770`) and its `data` directory as
   `named:named` mode `0770`. Add `named::caching::working_dir_*` and

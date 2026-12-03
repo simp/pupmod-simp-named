@@ -31,13 +31,13 @@ describe 'named chroot' do
       end
 
       it 'is idempotent' do
-        apply_manifest_on(host, manifest, catch_failures: true)
+        apply_manifest_on(host, manifest, catch_changes: true)
       end
 
       it 'makes the working and data directories writable by named' do
         # named::caching uses the chroot unless SELinux is enforcing
-        chrooted = on(host, 'test -d /var/named/chroot/var/named', accept_all_exit_codes: true).exit_code.zero?
-        working_dir = chrooted ? '/var/named/chroot/var/named' : '/var/named'
+        selinux_enforced = fact_on(host, 'os.selinux.enforced').to_s == 'true'
+        working_dir = selinux_enforced ? '/var/named' : '/var/named/chroot/var/named'
 
         on(host, "stat -c '%U:%G %a' #{working_dir} #{working_dir}/data") do |result|
           expect(result.stdout.lines.map(&:strip)).to eq(['root:named 1770', 'named:named 770'])

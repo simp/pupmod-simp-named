@@ -71,12 +71,7 @@ class named::chroot (
     notify => Rsync['named']
   }
 
-  # The rsync copies var/named, data and slaves with the ownership and
-  # permissions set on the rsync server, so only make sure it exists here.
-  file { "${nchroot}/var/named":
-    ensure => 'directory',
-    notify => Rsync['named']
-  }
+  named::working_dir { "${nchroot}/var/named": }
 
   file { '/etc/named.conf':
     ensure => "${nchroot}/etc/named.conf"
@@ -90,9 +85,7 @@ class named::chroot (
     server           => $rsync_server,
     timeout          => $rsync_timeout,
     preserve_devices => true,
-    # named writes transferred and dynamic zones to slaves; the rsync must not
-    # replace them with the server's copies.
-    exclude          => ['localtime', 'var/run', 'proc', 'var/named/slaves/*'],
+    exclude          => ['localtime', 'var/run', 'proc'],
     notify           => Class['named::service']
   }
 }
