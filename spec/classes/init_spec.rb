@@ -12,18 +12,17 @@ shared_examples_for 'common install' do
   it { is_expected.to contain_package('bind-libs').with_ensure('installed') }
 end
 
+# The rsync server's tree owns the ownership and permissions of the working
+# directory and everything under it, so Puppet only makes sure it exists.
 shared_examples_for 'named directories' do |working_dir|
   it {
-    is_expected.to create_file(working_dir).with(
-      ensure: 'directory', owner: 'root', group: 'named', mode: '0770',
-    ).that_requires('Rsync[named]')
+    is_expected.to create_file(working_dir)
+      .with_ensure('directory')
+      .without([:owner, :group, :mode])
+      .that_notifies('Rsync[named]')
   }
   ['data', 'slaves'].each do |dir|
-    it {
-      is_expected.to create_file("#{working_dir}/#{dir}").with(
-        ensure: 'directory', owner: 'named', group: 'named', mode: '0770',
-      ).that_requires('Rsync[named]')
-    }
+    it { is_expected.not_to contain_file("#{working_dir}/#{dir}") }
   end
 end
 
@@ -91,12 +90,13 @@ describe 'named' do
           it {
             is_expected.to contain_rsync('named').with(
               source: "bind_dns_default_#{environment}_#{facts[:os][:name]}_#{facts[:os][:release][:major]}/named/*",
+              exclude: ['localtime', 'var/run', 'proc', 'var/named/slaves/*'],
             )
           }
           # named::install
           it_behaves_like('common install')
           it { is_expected.to contain_package('bind-chroot').with_ensure('installed') }
-          it { is_expected.to create_file('/var/named').with(ensure: 'directory', owner: 'root', group: 'named', mode: '0770') }
+          it { is_expected.to create_file('/var/named').with(ensure: 'directory', owner: 'root', group: 'named', mode: '0750') }
           # named::service
           if ['RedHat', 'CentOS', 'OracleLinux'].include?(os_facts[:os][:name]) && (os_facts[:os][:release][:major].to_i < 7)
             it {
@@ -142,6 +142,7 @@ describe 'named' do
           it {
             is_expected.to contain_rsync('named').with(
               source: "bind_dns_default_#{environment}_#{facts[:os][:name]}_#{facts[:os][:release][:major]}/named/var/named",
+              exclude: ['named/slaves/*'],
             )
           }
           it {
@@ -172,31 +173,6 @@ describe 'named' do
             end
 
             it { is_expected.to contain_selboolean('named_write_master_zones').with_value('on') }
-          end
-        end
-
-        context 'with directory ownership and permissions overridden' do
-          let(:params) do
-            {
-              working_dir_owner: 'named',
-              working_dir_group: 'root',
-              working_dir_mode: '0750',
-              data_dir_owner: 'root',
-              data_dir_mode: '0750',
-              slaves_dir_group: 'root',
-              slaves_dir_mode: '0700',
-            }
-          end
-
-          [true, false].each do |chroot|
-            context "with chroot => #{chroot}" do
-              let(:params) { super().merge(chroot: chroot) }
-              let(:working_dir) { chroot ? '/var/named/chroot/var/named' : '/var/named' }
-
-              it { is_expected.to create_file(working_dir).with(owner: 'named', group: 'root', mode: '0750') }
-              it { is_expected.to create_file("#{working_dir}/data").with(owner: 'root', group: 'named', mode: '0750') }
-              it { is_expected.to create_file("#{working_dir}/slaves").with(owner: 'named', group: 'root', mode: '0700') }
-            end
           end
         end
 

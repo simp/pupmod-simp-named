@@ -15,47 +15,37 @@
 #   * Defaults to `named::chroot_path` per module Hiera data.
 #
 # @param working_dir_owner
-#   The owner of the BIND working directory: `/var/named`, or `var/named`
+#   The owner of named's working directory: `/var/named`, or `var/named`
 #   inside the chroot
 #
-#   * Defaults to `named::working_dir_owner` per module Hiera data.
-#
 # @param working_dir_group
-#   The group of the BIND working directory
-#
-#   * Defaults to `named::working_dir_group` per module Hiera data.
+#   The group of named's working directory
 #
 # @param working_dir_mode
-#   The mode of the BIND working directory
+#   The mode of named's working directory
 #
-#   * BIND 9.16 and later require it to be writable by the `named` group
-#   * Defaults to `named::working_dir_mode` per module Hiera data.
+#   * BIND 9.16 and later require it to be writable by the `named` group.
+#   * The default is what the bind packages ship.
 #
 # @param data_dir_owner
-#   The owner of the `data` directory under the BIND working directory
-#
-#   * Defaults to `named::data_dir_owner` per module Hiera data.
+#   The owner of the `data` directory under named's working directory
 #
 # @param data_dir_group
-#   The group of the `data` directory under the BIND working directory
-#
-#   * Defaults to `named::data_dir_group` per module Hiera data.
+#   The group of the `data` directory under named's working directory
 #
 # @param data_dir_mode
-#   The mode of the `data` directory under the BIND working directory
-#
-#   * Defaults to `named::data_dir_mode` per module Hiera data.
+#   The mode of the `data` directory under named's working directory
 #
 # @author https://github.com/simp/pupmod-simp-named/graphs/contributors
 #
 class named::caching (
   Stdlib::Absolutepath $chroot_path,
-  String[1]            $working_dir_owner,
-  String[1]            $working_dir_group,
-  Stdlib::Filemode     $working_dir_mode,
-  String[1]            $data_dir_owner,
-  String[1]            $data_dir_group,
-  Stdlib::Filemode     $data_dir_mode,
+  String[1]            $working_dir_owner = 'root',
+  String[1]            $working_dir_group = 'named',
+  Stdlib::Filemode     $working_dir_mode  = '1770',
+  String[1]            $data_dir_owner    = 'named',
+  String[1]            $data_dir_group    = 'named',
+  Stdlib::Filemode     $data_dir_mode     = '0770',
 ) {
   if defined(Class['named']) {
     fail('You cannot include both ::named and ::named::caching')
@@ -86,11 +76,8 @@ class named::caching (
     }
   }
   class { 'named::install':
-    chroot            => !empty($_chroot_path),
-    chroot_path       => $chroot_path,
-    working_dir_owner => $working_dir_owner,
-    working_dir_group => $working_dir_group,
-    working_dir_mode  => $working_dir_mode,
+    chroot      => !empty($_chroot_path),
+    chroot_path => $chroot_path
   }
   class { 'named::service':
     chroot      => !empty($_chroot_path),

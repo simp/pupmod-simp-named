@@ -19,8 +19,8 @@ describe 'named::caching' do
           it { is_expected.to create_concat_fragment('named_caching+header') }
           it { is_expected.to create_concat_fragment('named_caching+footer') }
           it { is_expected.to create_file('/var/named/chroot/etc/named.rfc1912.zones') }
-          it { is_expected.to create_file('/var/named').with(ensure: 'directory', owner: 'root', group: 'named', mode: '0770') }
-          it { is_expected.to create_file('/var/named/chroot/var/named').with(ensure: 'directory', owner: 'root', group: 'named', mode: '0770') }
+          it { is_expected.to create_file('/var/named').with(ensure: 'directory', owner: 'root', group: 'named', mode: '0750') }
+          it { is_expected.to create_file('/var/named/chroot/var/named').with(ensure: 'directory', owner: 'root', group: 'named', mode: '1770') }
           it { is_expected.to create_file('/var/named/chroot/var/named/data').with(ensure: 'directory', owner: 'named', group: 'named', mode: '0770') }
           it { is_expected.to create_file('/var/named/chroot/var/named/localdomain.zone') }
           it { is_expected.to create_file('/var/named/chroot/var/named/localhost.zone') }
@@ -46,7 +46,7 @@ describe 'named::caching' do
           it { is_expected.to create_concat_fragment('named_caching+header') }
           it { is_expected.to create_concat_fragment('named_caching+footer') }
           it { is_expected.to create_file('/etc/named.rfc1912.zones') }
-          it { is_expected.to create_file('/var/named').with(ensure: 'directory', owner: 'root', group: 'named', mode: '0770') }
+          it { is_expected.to create_file('/var/named').with(ensure: 'directory', owner: 'root', group: 'named', mode: '1770') }
           it { is_expected.to create_file('/var/named/data').with(ensure: 'directory', owner: 'named', group: 'named', mode: '0770') }
 
           context 'with directory ownership and permissions overridden' do

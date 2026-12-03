@@ -81,28 +81,26 @@ Add selinux_enforced = true to the PE Console at the node or global level.
   }
 ```
 
-### I want to change the ownership or permissions of named's directories
+### Permissions of named's directories
 
-The BIND working directory (`/var/named`, or `var/named` inside the chroot)
-and its `data` and `slaves` subdirectories default to the ownership and modes
-the bind packages ship, so that `named` can write to them. BIND 9.16 and later
-require the working directory to be writable by the `named` group.
+BIND 9.16 and later require named's working directory (`/var/named`, or
+`var/named` inside the chroot) to be writable by the `named` group, and named
+writes to its `data` and `slaves` subdirectories.
 
-To change them, set the `named::working_dir_*`, `named::data_dir_*`, or
-`named::slaves_dir_*` (`owner`, `group`, `mode`) parameters in Hiera:
+With the `named` class, these directories come from the rsync server with the
+ownership and permissions they have there, and Puppet doesn't change them.
+simp-rsync-skeleton 7.1.2 and later ship them writable by named. An rsync
+server installed from an earlier version keeps its `.rsync.facl`; see the
+simp-rsync-skeleton CHANGELOG for the commands that update it.
 
-```yaml
----
-named::slaves_dir_mode: '0750'
-```
+The contents of `slaves` are not rsynced: named writes transferred and
+dynamically updated zones there, and the rsync would replace them with the
+server's copies. Put zone files that the rsync should deliver somewhere else
+under `var/named`.
 
-`named::caching` uses the `named::working_dir_*` and `named::data_dir_*`
-values unless its own parameters are set.
-
-With the `named` class, these directories are also copied from the rsync
-server with their permissions. Puppet sets them after the copy, so the
-parameters win, but keep the rsync server's copies in agreement with them or
-every run will change them.
+With `named::caching`, set the `named::caching::working_dir_*` and
+`named::caching::data_dir_*` (`owner`, `group`, `mode`) parameters to change
+them. They default to what the bind packages ship.
 
 ## Reference
 

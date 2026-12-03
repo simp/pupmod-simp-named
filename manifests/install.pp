@@ -12,22 +12,10 @@
 #
 # @param chroot_path
 #   The path to the chroot jail
-#
-# @param working_dir_owner
-#   The owner of `/var/named` when using a chroot jail
-#
-# @param working_dir_group
-#   The group of `/var/named` when using a chroot jail
-#
-# @param working_dir_mode
-#   The mode of `/var/named` when using a chroot jail
 class named::install (
-  Boolean              $chroot            = true,
-  Stdlib::Absolutepath $chroot_path       = $named::chroot_path,
-  String               $ensure            = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
-  String[1]            $working_dir_owner = $named::working_dir_owner,
-  String[1]            $working_dir_group = $named::working_dir_group,
-  Stdlib::Filemode     $working_dir_mode  = $named::working_dir_mode,
+  Boolean              $chroot      = true,
+  Stdlib::Absolutepath $chroot_path = $named::chroot_path,
+  String               $ensure      = simplib::lookup('simp_options::package_ensure', { 'default_value' => 'installed' }),
 ) {
   assert_private()
 
@@ -37,13 +25,14 @@ class named::install (
   if $chroot {
     package { 'bind-chroot': ensure => $ensure }
 
-    # Without a chroot jail, /var/named is the working directory, and the
-    # class that configures it manages it.
+    # The directory that holds the chroot jail. Without a chroot, /var/named is
+    # named's working directory, which named::non_chroot or named::caching
+    # manages.
     file { '/var/named':
       ensure => 'directory',
-      owner  => $working_dir_owner,
-      group  => $working_dir_group,
-      mode   => $working_dir_mode,
+      owner  => 'root',
+      group  => 'named',
+      mode   => '0750'
     }
   }
   else {

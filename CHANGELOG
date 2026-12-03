@@ -1,15 +1,16 @@
-* Thu Oct 22 2026 Steven Pritchard <steve@sicura.us> - 7.2.0
-- Make the BIND working directory (`/var/named`, or `var/named` inside the
-  chroot) writable by the `named` group (mode `0770`), as BIND 9.16 and later
-  require
-- Manage the `data` and `slaves` directories under the working directory as
-  `named:named` mode `0770`, as the bind packages ship them
-- Add `named::working_dir_*`, `named::data_dir_*`, and `named::slaves_dir_*`
-  (`owner`, `group`, `mode`), and `named::caching::working_dir_*` and
-  `named::caching::data_dir_*`, to override the ownership and permissions of
-  these directories
-- With the `named` class, set these directories after the rsync so they
-  override the permissions copied from the rsync server
+* Thu Dec 03 2026 Steven Pritchard <steve@sicura.us> - 7.2.0
+- With the `named` class, leave the ownership and permissions of the working
+  directory to the rsync server, so they no longer change on every run (and
+  restart named) when the rsync tree differs from this module.
+  simp-rsync-skeleton 7.1.2 makes the tree's `var/named`, `data` and `slaves`
+  writable by named, as BIND 9.16 and later require.
+- Stop rsyncing the contents of `slaves`. named writes transferred and
+  dynamically updated zones there, and the rsync replaced them with the
+  server's copies on every run.
+- `named::caching` now manages its working directory as the bind packages
+  ship it (`root:named` mode `1770`) and its `data` directory as
+  `named:named` mode `0770`. Add `named::caching::working_dir_*` and
+  `named::caching::data_dir_*` (`owner`, `group`, `mode`) to change them.
 
 * Mon Nov 23 2026 Steven Pritchard <steve@sicura.us> - 7.1.1
 - Allow simp/iptables 10.x

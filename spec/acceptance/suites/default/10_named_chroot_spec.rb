@@ -35,10 +35,12 @@ describe 'named chroot' do
       end
 
       it 'makes the working and data directories writable by named' do
-        working_dir = pfact_on(host, 'os.selinux.enforced') ? '/var/named' : '/var/named/chroot/var/named'
+        # named::caching uses the chroot unless SELinux is enforcing
+        chrooted = on(host, 'test -d /var/named/chroot/var/named', accept_all_exit_codes: true).exit_code.zero?
+        working_dir = chrooted ? '/var/named/chroot/var/named' : '/var/named'
 
         on(host, "stat -c '%U:%G %a' #{working_dir} #{working_dir}/data") do |result|
-          expect(result.stdout.lines.map(&:strip)).to eq(['root:named 770', 'named:named 770'])
+          expect(result.stdout.lines.map(&:strip)).to eq(['root:named 1770', 'named:named 770'])
         end
       end
 
