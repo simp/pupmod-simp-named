@@ -11,6 +11,9 @@
 - With the `named` class, set these directories after the rsync so they
   override the permissions copied from the rsync server
 
+* Mon Nov 23 2026 Steven Pritchard <steve@sicura.us> - 7.1.1
+- Allow simp/iptables 10.x
+
 * Thu Oct 08 2026 Steven Pritchard <steve@sicura.us> - 7.1.0
 - Add support for OpenVox 9
 - Update metadata.json dependency ranges from the Forge
