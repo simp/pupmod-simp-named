@@ -46,6 +46,8 @@ class named::non_chroot (
     require => Package['bind']
   }
 
+  named::working_dir { '/var/named': }
+
   rsync { 'named':
     user     => $_rsync_user,
     password => simplib::passgen($_rsync_user),

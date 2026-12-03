@@ -14,10 +14,38 @@
 #   * Has no effect if SELinux is enforcing.
 #   * Defaults to `named::chroot_path` per module Hiera data.
 #
+# @param working_dir_owner
+#   The owner of named's working directory: `/var/named`, or `var/named`
+#   inside the chroot
+#
+# @param working_dir_group
+#   The group of named's working directory
+#
+# @param working_dir_mode
+#   The mode of named's working directory
+#
+#   * BIND 9.16 and later require it to be writable by the `named` group.
+#   * The default is what the bind packages ship.
+#
+# @param data_dir_owner
+#   The owner of the `data` directory under named's working directory
+#
+# @param data_dir_group
+#   The group of the `data` directory under named's working directory
+#
+# @param data_dir_mode
+#   The mode of the `data` directory under named's working directory
+#
 # @author https://github.com/simp/pupmod-simp-named/graphs/contributors
 #
 class named::caching (
-  Stdlib::Absolutepath $chroot_path
+  Stdlib::Absolutepath $chroot_path,
+  String[1]            $working_dir_owner = 'root',
+  String[1]            $working_dir_group = 'named',
+  Stdlib::Filemode     $working_dir_mode  = '1770',
+  String[1]            $data_dir_owner    = 'named',
+  String[1]            $data_dir_group    = 'named',
+  Stdlib::Filemode     $data_dir_mode     = '0770',
 ) {
   if defined(Class['named']) {
     fail('You cannot include both ::named and ::named::caching')
@@ -88,11 +116,19 @@ class named::caching (
     notify => Class['named::service']
   }
 
+  file { "${_chroot_path}/var/named":
+    ensure => 'directory',
+    owner  => $working_dir_owner,
+    group  => $working_dir_group,
+    mode   => $working_dir_mode,
+    before => Class['named::service']
+  }
+
   file { "${_chroot_path}/var/named/data":
     ensure => 'directory',
-    owner  => 'named',
-    group  => 'named',
-    mode   => '0750',
+    owner  => $data_dir_owner,
+    group  => $data_dir_group,
+    mode   => $data_dir_mode,
     before => Class['named::service']
   }
 

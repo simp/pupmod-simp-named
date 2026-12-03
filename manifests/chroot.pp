@@ -71,13 +71,7 @@ class named::chroot (
     notify => Rsync['named']
   }
 
-  file { "${nchroot}/var/named":
-    ensure => 'directory',
-    owner  => 'root',
-    group  => 'named',
-    mode   => '0750',
-    notify => Rsync['named']
-  }
+  named::working_dir { "${nchroot}/var/named": }
 
   file { '/etc/named.conf':
     ensure => "${nchroot}/etc/named.conf"

@@ -31,7 +31,17 @@ describe 'named chroot' do
       end
 
       it 'is idempotent' do
-        apply_manifest_on(host, manifest, catch_failures: true)
+        apply_manifest_on(host, manifest, catch_changes: true)
+      end
+
+      it 'makes the working and data directories writable by named' do
+        # named::caching uses the chroot unless SELinux is enforcing
+        selinux_enforced = fact_on(host, 'os.selinux.enforced').to_s == 'true'
+        working_dir = selinux_enforced ? '/var/named' : '/var/named/chroot/var/named'
+
+        on(host, "stat -c '%U:%G %a' #{working_dir} #{working_dir}/data") do |result|
+          expect(result.stdout.lines.map(&:strip)).to eq(['root:named 1770', 'named:named 770'])
+        end
       end
 
       it 'is able to lookup www.google.com from itself' do
