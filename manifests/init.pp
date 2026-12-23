@@ -61,8 +61,15 @@
 #   The timeout when connecting to the rsync server.
 #
 # @param sebool_named_write_master_zones
-#   If you need to use dynamic DNS or zone transfers, and are using SELinux,
-#   you will need to set this to ``true``
+#   The state of the `named_write_master_zones` SELinux boolean, which lets
+#   named write to its working directory and zone files
+#
+#   * By default, the boolean is not managed and keeps the value it has on the
+#     system. The EL8, EL9 and EL10 SELinux policies ship it turned on.
+#   * `true` turns it on and `false` turns it off.
+#   * BIND 9.16 and later (EL9 and EL10) do not start when it is off, because
+#     named can't write to its working directory.
+#   * Only applies when SELinux is enforcing.
 #
 # @param working_dir_owner
 #   The owner of named's working directory (`/var/named`, or `var/named`
@@ -97,7 +104,7 @@ class named (
     Integer[0],
     Pattern[/\A\d+\z/]
   ]                          $rsync_timeout                   = simplib::lookup('simp_options::rsync::timeout', { 'default_value' => '2' }),
-  Boolean                    $sebool_named_write_master_zones = false,
+  Optional[Boolean]          $sebool_named_write_master_zones = undef,
   Optional[String[1]]        $working_dir_owner               = undef,
   Optional[String[1]]        $working_dir_group               = undef,
   Optional[Stdlib::Filemode] $working_dir_mode                = undef,
@@ -129,7 +136,7 @@ class named (
 
   Class['named::install'] ~> Class['named::service']
 
-  if $facts['os']['selinux']['enforced'] {
+  if $sebool_named_write_master_zones =~ NotUndef and $facts['os']['selinux']['enforced'] {
     $_selboolean_value = $sebool_named_write_master_zones ? { true => 'on', default => 'off' }
     selboolean { 'named_write_master_zones':
       persistent => true,

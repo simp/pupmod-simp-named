@@ -172,7 +172,9 @@ describe 'named' do
             )
           }
 
-          context 'with sebool_named_write_master_zone set' do
+          it { is_expected.not_to contain_selboolean('named_write_master_zones') }
+
+          context 'with sebool_named_write_master_zones => true' do
             let(:params) do
               {
                 firewall: true,
@@ -180,7 +182,13 @@ describe 'named' do
               }
             end
 
-            it { is_expected.to contain_selboolean('named_write_master_zones').with_value('on') }
+            it { is_expected.to contain_selboolean('named_write_master_zones').with(value: 'on', persistent: true) }
+          end
+
+          context 'with sebool_named_write_master_zones => false' do
+            let(:params) { { sebool_named_write_master_zones: false } }
+
+            it { is_expected.to contain_selboolean('named_write_master_zones').with(value: 'off', persistent: true) }
           end
         end
 
