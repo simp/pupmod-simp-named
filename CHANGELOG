@@ -1,3 +1,13 @@
+* Wed Dec 23 2026 Hazel Caballero <hazel@sicura.us> - 8.0.0
+- BREAKING: `named::sebool_named_write_master_zones` now defaults to `undef`,
+  and the `named` class no longer manages the `named_write_master_zones`
+  SELinux boolean unless the parameter is set. The old default turned the
+  boolean off, which stops BIND 9.16 and later (EL9 and EL10) from starting
+  with SELinux enforcing: `directory '/var/named' is not writable`. A host
+  that an earlier version configured keeps the boolean off: set the parameter
+  to `true`, or run `setsebool -P named_write_master_zones on`. Set it to
+  `false` to keep turning the boolean off.
+
 * Thu Dec 03 2026 Steven Pritchard <steve@sicura.us> - 7.2.0
 - With the `named` class, leave the ownership and permissions of the working
   directory to the rsync server by default, so they no longer change on every

@@ -147,12 +147,19 @@ Default value: `simplib::lookup('simp_options::rsync::timeout', { 'default_value
 
 ##### <a name="-named--sebool_named_write_master_zones"></a>`sebool_named_write_master_zones`
 
-Data type: `Boolean`
+Data type: `Optional[Boolean]`
 
-If you need to use dynamic DNS or zone transfers, and are using SELinux,
-you will need to set this to ``true``
+The state of the `named_write_master_zones` SELinux boolean, which lets
+named write to its working directory and zone files
 
-Default value: `false`
+* By default, the boolean is not managed and keeps the value it has on the
+  system. The EL8, EL9 and EL10 SELinux policies ship it turned on.
+* `true` turns it on and `false` turns it off.
+* BIND 9.16 and later (EL9 and EL10) do not start when it is off, because
+  named can't write to its working directory.
+* Only applies when SELinux is enforcing.
+
+Default value: `undef`
 
 ##### <a name="-named--working_dir_owner"></a>`working_dir_owner`
 

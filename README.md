@@ -81,6 +81,22 @@ Add selinux_enforced = true to the PE Console at the node or global level.
   }
 ```
 
+### SELinux and writing to the working directory
+
+The `named_write_master_zones` SELinux boolean lets named write to its working
+directory and zone files. The EL8, EL9 and EL10 SELinux policies ship it turned
+on, and BIND 9.16 and later (EL9 and EL10) do not start when it is off.
+
+By default the `named` class doesn't manage the boolean. To set it, use
+`named::sebool_named_write_master_zones`:
+
+```yaml
+---
+named::sebool_named_write_master_zones: true
+```
+
+`false` turns the boolean off.
+
 ### Permissions of named's directories
 
 BIND 9.16 and later require named's working directory (`/var/named`, or
@@ -108,6 +124,19 @@ twice and restarts named, so update the rsync server too when you can.
 With `named::caching`, set the `named::caching::working_dir_*` and
 `named::caching::data_dir_*` (`owner`, `group`, `mode`) parameters to change
 them. They default to what the bind packages ship.
+
+## Breaking changes in 8.0.0
+
+`named::sebool_named_write_master_zones` now defaults to `undef`, and the
+`named` class no longer turns the `named_write_master_zones` SELinux boolean
+off unless the parameter is `false`.
+
+* A host that an earlier version already configured keeps the boolean off. On
+  EL9 and EL10 named can't start in that state. Set
+  `named::sebool_named_write_master_zones: true`, or run
+  `setsebool -P named_write_master_zones on` once.
+* To keep the boolean off on new hosts, set
+  `named::sebool_named_write_master_zones: false`.
 
 ## Reference
 
